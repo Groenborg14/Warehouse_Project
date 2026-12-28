@@ -16,7 +16,6 @@ class WareList(QWidget):
 
         #Set a width for the ware list
         self.setFixedWidth(300)
-        self.setFixedHeight(800)
         self.setWindowTitle("Warehouse List Viewer")
 
         # create a vertical layout to hold the list widget and button

@@ -1,0 +1,206 @@
+/* Named values come from Tokens.py. Do not write colours here directly. */
+
+QWidget {
+    font-family: ${font_family};
+    font-size: ${font_body}px;
+}
+
+QToolTip {
+    background: ${surface};
+    color: ${text};
+    border: 1px solid ${border_strong};
+    padding: ${space_xs}px;
+}
+
+/* Sidebar */
+
+#sidebar {
+    background: ${surface};
+    border-right: 1px solid ${border};
+}
+
+#sidebarTitle {
+    color: ${text};
+    font-size: ${font_section}px;
+    font-weight: 600;
+    padding: ${space_s}px;
+}
+
+#sidebar QPushButton {
+    background: transparent;
+    color: ${text_muted};
+    border: 2px solid transparent;
+    border-radius: ${radius}px;
+    padding: ${space_s}px;
+    text-align: left;
+    font-weight: 600;
+}
+
+#sidebar QPushButton:hover {
+    background: ${surface_hover};
+}
+
+#sidebar QPushButton:checked {
+    background: ${accent_soft};
+    color: ${accent};
+}
+
+#sidebar QPushButton:focus {
+    border-color: ${accent};
+}
+
+/* Page header */
+
+#pageTitle {
+    color: ${text};
+    font-size: ${font_title}px;
+    font-weight: 600;
+}
+
+#pageSubtitle {
+    color: ${text_muted};
+}
+
+/* Loading, empty and error states */
+
+#statePanel {
+    background: ${surface};
+    border: 1px solid ${border};
+    border-radius: ${radius}px;
+}
+
+#stateTitle {
+    color: ${text};
+    font-size: ${font_section}px;
+    font-weight: 600;
+}
+
+#statePanel[state="error"] #stateTitle {
+    color: ${danger};
+}
+
+#stateMessage {
+    color: ${text_muted};
+}
+
+/* Buttons */
+
+QPushButton {
+    background: ${surface};
+    color: ${text};
+    border: 1px solid ${border_strong};
+    border-radius: ${radius}px;
+    padding: ${space_s}px ${space_m}px;
+}
+
+QPushButton:hover {
+    background: ${surface_hover};
+}
+
+QPushButton:focus {
+    border: 1px solid ${accent};
+}
+
+QPushButton:disabled {
+    color: ${text_disabled};
+    border-color: ${border};
+}
+
+QPushButton[variant="primary"] {
+    background: ${accent};
+    color: ${text_on_accent};
+    border-color: ${accent};
+}
+
+QPushButton[variant="primary"]:hover {
+    background: ${accent_hover};
+}
+
+QPushButton[variant="primary"]:pressed {
+    background: ${accent_pressed};
+}
+
+QPushButton[variant="primary"]:focus {
+    border-color: ${text};
+}
+
+QPushButton[variant="danger"] {
+    background: ${danger};
+    color: ${text_on_accent};
+    border-color: ${danger};
+}
+
+QPushButton[variant="danger"]:hover {
+    background: ${danger_hover};
+}
+
+QPushButton[variant="danger"]:focus {
+    border-color: ${text};
+}
+
+QPushButton[variant="primary"]:disabled,
+QPushButton[variant="danger"]:disabled {
+    background: ${surface_hover};
+    color: ${text_disabled};
+    border-color: ${border};
+}
+
+/* Inputs */
+
+QLineEdit,
+QComboBox {
+    background: ${surface};
+    color: ${text};
+    border: 1px solid ${border_strong};
+    border-radius: ${radius}px;
+    padding: ${space_s}px;
+    selection-background-color: ${accent};
+    selection-color: ${text_on_accent};
+}
+
+QLineEdit:focus,
+QComboBox:focus {
+    border-color: ${accent};
+}
+
+QComboBox::drop-down {
+    border: none;
+    width: ${space_l}px;
+}
+
+QComboBox::down-arrow {
+    image: url("${icons_dir}/chevron-down.svg");
+    width: 12px;
+    height: 12px;
+}
+
+QComboBox QAbstractItemView {
+    background: ${surface};
+    color: ${text};
+    border: 1px solid ${border_strong};
+    selection-background-color: ${accent_soft};
+    selection-color: ${text};
+}
+
+/* Lists and the warehouse canvas */
+
+QListWidget,
+QGraphicsView {
+    background: ${surface};
+    border: 1px solid ${border};
+    border-radius: ${radius}px;
+}
+
+QListWidget::item {
+    color: ${text};
+    padding: ${space_xs}px;
+}
+
+QListWidget::item:hover {
+    background: ${surface_hover};
+}
+
+QListWidget::item:selected {
+    background: ${accent_soft};
+    color: ${text};
+}
