@@ -1,0 +1,13 @@
+{
+    "version": "0.2.0",
+    "configurations": [
+        {
+            "name": "Warehouse Application",
+            "type": "debugpy",
+            "request": "launch",
+            "module": "WarehouseProject.Application.App",
+            "cwd": "${workspaceFolder}/Src",
+            "console": "integratedTerminal"
+        }
+    ]
+}

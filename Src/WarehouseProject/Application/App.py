@@ -1,7 +1,7 @@
 from PySide6.QtWidgets import QApplication, QHBoxLayout, QMainWindow, QPushButton, QVBoxLayout, QWidget, QStackedWidget, QLabel
 import pandas as pd
-from WarehousePages import WarehousePage
-from SettingsPage import Settings
+from .WarehousePages import WarehousePage
+from .SettingsPage import Settings
 
 
 

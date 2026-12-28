@@ -1,0 +1,23 @@
+from pathlib import Path
+
+# Root directories
+PACKAGE_ROOT = Path(__file__).resolve().parent
+PROJECT_ROOT = PACKAGE_ROOT.parents[1]
+
+# Application directories
+APPLICATION_DIR = PACKAGE_ROOT / "Application"
+DATABASE_DIR = PACKAGE_ROOT / "Database"
+DATA_DIR = PACKAGE_ROOT / "Data"
+
+# Test directories
+TEST_DIR = PROJECT_ROOT / "Tests"
+TEST_DATA_DIR = TEST_DIR / "TestData" / "GenData"
+
+# Database files
+DATABASE_PATH = DATA_DIR / "warehouse.db"
+SCHEMA_PATH = DATABASE_DIR / "schema.sql"
+
+# CSV files
+ASSIGNMENTS_PATH = TEST_DATA_DIR / "assignments.csv"
+PRODUCTS_PATH = TEST_DATA_DIR / "test_wares.csv"
+TOTAL_COST_PATH = TEST_DATA_DIR / "total_cost_data.csv"

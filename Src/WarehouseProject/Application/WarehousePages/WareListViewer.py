@@ -1,10 +1,11 @@
 from PySide6.QtWidgets import QListWidget, QPushButton, QVBoxLayout, QWidget
 import pandas as pd
+from WarehouseProject.Paths import PRODUCTS_PATH
 
 
 
 def get_data():
-    ware_data = pd.read_csv("Warehouse_Project/Tests/TestData/GenData/test_wares.csv")
+    ware_data = pd.read_csv(PRODUCTS_PATH)
     return ware_data
 
 class WareList(QWidget):

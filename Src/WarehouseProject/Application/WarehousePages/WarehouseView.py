@@ -2,7 +2,7 @@ from PySide6.QtWidgets import QGraphicsView, QGraphicsScene, QGraphicsRectItem, 
 from PySide6.QtCore import Qt
 from PySide6.QtGui import QBrush, QColor, QPen
 import pandas as pd
-
+from WarehouseProject.Paths import ASSIGNMENTS_PATH
 
 
 class WarehouseViewer(QGraphicsView):
@@ -78,7 +78,7 @@ class WarehouseViewer(QGraphicsView):
     def load_assignments(self):
 
         data = pd.read_csv(
-            "Warehouse_Project/Tests/TestData/GenData/assignments.csv"
+            ASSIGNMENTS_PATH
         )
 
         for _, row in data.iterrows():
