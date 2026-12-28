@@ -1,0 +1,19 @@
+# Warehouse optimizer - Python dependencies
+
+# Desktop GUI
+PySide6
+
+# Data processing and optimization
+numpy
+pandas
+scipy
+
+# Compatibility with the original Hungarian algorithm implementation
+# Remove if all assignment code uses scipy.optimize.linear_sum_assignment.
+hungarian-algorithm
+
+# WMS API integration and secure API key storage
+requests
+keyring
+
+# sqlite3, pathlib, csv, logging and json are part of Python's standard library.
