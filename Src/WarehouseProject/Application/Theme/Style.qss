@@ -174,6 +174,12 @@ QComboBox::down-arrow {
     height: 12px;
 }
 
+QLineEdit:disabled {
+    background: ${surface_hover};
+    color: ${text_disabled};
+    border-color: ${border};
+}
+
 QComboBox QAbstractItemView {
     background: ${surface};
     color: ${text};
@@ -182,25 +188,61 @@ QComboBox QAbstractItemView {
     selection-color: ${text};
 }
 
-/* Lists and the warehouse canvas */
+QComboBox QAbstractItemView::item:disabled {
+    color: ${text_disabled};
+}
 
-QListWidget,
+/* Tables and the warehouse canvas */
+
+QTableView,
 QGraphicsView {
     background: ${surface};
     border: 1px solid ${border};
     border-radius: ${radius}px;
 }
 
-QListWidget::item {
+QTableView:focus,
+QGraphicsView:focus {
+    border-color: ${accent};
+}
+
+QTableView {
     color: ${text};
-    padding: ${space_xs}px;
+    outline: none;
 }
 
-QListWidget::item:hover {
-    background: ${surface_hover};
-}
-
-QListWidget::item:selected {
+QTableView::item:selected {
     background: ${accent_soft};
     color: ${text};
+}
+
+QHeaderView::section {
+    background: ${surface};
+    color: ${text_muted};
+    border: none;
+    border-bottom: 1px solid ${border};
+    padding: ${space_s}px ${space_xs}px;
+    font-weight: 600;
+}
+
+QSplitter::handle {
+    background: transparent;
+}
+
+/* Details panel */
+
+#detailsPanel {
+    background: ${surface};
+    border: 1px solid ${border};
+    border-radius: ${radius}px;
+}
+
+#detailsTitle {
+    color: ${text};
+    font-size: ${font_section}px;
+    font-weight: 600;
+}
+
+#mutedText {
+    color: ${text_muted};
 }

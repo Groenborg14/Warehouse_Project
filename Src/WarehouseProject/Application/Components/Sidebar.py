@@ -45,4 +45,7 @@ class Sidebar(QFrame):
         self._button_layout.addWidget(button)
 
     def set_current(self, key: str) -> None:
-        self._buttons[key].setChecked(True)
+        button = self._buttons[key]
+        button.setChecked(True)
+        # Otherwise focus can land on another entry when the old page is hidden.
+        button.setFocus()

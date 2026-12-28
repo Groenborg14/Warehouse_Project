@@ -6,6 +6,7 @@ from PySide6.QtWidgets import QHBoxLayout, QMainWindow, QStackedWidget, QVBoxLay
 from .Components.PageHeader import PageHeader
 from .Components.Sidebar import Sidebar
 from .Components.StatePanel import StatePanel
+from .Services.WarehouseService import CsvWarehouseService
 from .SettingsPage.Settings import SettingsPage
 from .Theme.Tokens import LIGHT_THEME
 from .WarehousePages.WarehousePage import WarehousePage
@@ -86,7 +87,7 @@ class MainWindow(QMainWindow):
             ),
             PageDefinition(
                 "warehouse", "Warehouse", "Layout and product placement",
-                "warehouse", WarehousePage,
+                "warehouse", self._create_warehouse_page,
             ),
             PageDefinition(
                 "optimization", "Optimization", "Find better product placements",
@@ -97,6 +98,9 @@ class MainWindow(QMainWindow):
                 "settings", SettingsPage,
             ),
         ]
+
+    def _create_warehouse_page(self) -> WarehousePage:
+        return WarehousePage(CsvWarehouseService())
 
     def _create_dashboard_placeholder(self) -> StatePanel:
         panel = StatePanel(

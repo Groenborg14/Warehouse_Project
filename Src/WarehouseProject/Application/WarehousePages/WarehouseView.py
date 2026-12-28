@@ -1,172 +1,175 @@
-from PySide6.QtWidgets import QGraphicsView, QGraphicsScene, QGraphicsRectItem, QGraphicsTextItem
-from PySide6.QtCore import Qt
-from PySide6.QtGui import QBrush, QColor, QPen
-import pandas as pd
-from WarehouseProject.Paths import ASSIGNMENTS_PATH
+from collections.abc import Iterable, Mapping
+
+from PySide6.QtCore import QPoint, Qt, Signal
+from PySide6.QtGui import QMouseEvent, QPainter, QResizeEvent, QShowEvent, QTransform, QWheelEvent
+from PySide6.QtWidgets import QApplication, QFrame, QGraphicsScene, QGraphicsView, QWidget
+
+from ..Services.Models import Placement, ShelfLocation
+from .ShelfItem import ShelfItem
+
+MIN_ZOOM = 0.1
+MAX_ZOOM = 4.0
+ZOOM_STEP = 1.25
+WHEEL_NOTCH = 120
+SCENE_MARGIN = 20
 
 
 class WarehouseViewer(QGraphicsView):
-    def __init__(self):
+    """Map of the warehouse with zoom, pan and shelf selection.
 
-        super().__init__()
+    location_clicked is emitted for user clicks only. An empty string means
+    that the user clicked an empty part of the map.
+    """
 
-        # Create dictionary to hold the warehouse locations
-        self.locations = {}
+    location_clicked = Signal(str)
 
+    def __init__(self, parent: QWidget | None = None) -> None:
+        super().__init__(parent)
+        self.locations: dict[str, ShelfItem] = {}
+        self._selected_id: str | None = None
+        # The map follows the window size until the user zooms or pans.
+        self._follows_window = True
+        self._pan_start: QPoint | None = None
+        self._last_pan_position = QPoint()
+        self._has_panned = False
 
+        self.setAccessibleName("Warehouse map")
+        self.setScene(QGraphicsScene(self))
+        self.setMinimumWidth(300)
+        self.setFrameShape(QFrame.Shape.StyledPanel)
+        self.setRenderHint(QPainter.RenderHint.Antialiasing)
+        self.setVerticalScrollBarPolicy(Qt.ScrollBarPolicy.ScrollBarAlwaysOff)
+        self.setHorizontalScrollBarPolicy(Qt.ScrollBarPolicy.ScrollBarAlwaysOff)
+        self.setTransformationAnchor(QGraphicsView.ViewportAnchor.NoAnchor)
+        self.setResizeAnchor(QGraphicsView.ViewportAnchor.AnchorViewCenter)
 
-        # Set up the scene
-        self.scene = QGraphicsScene()
-        self.setScene(self.scene)
+    @property
+    def zoom(self) -> float:
+        return self.transform().m11()
 
-        # Set the background color of the scene
-        #self.scene.setBackgroundBrush(QBrush(QColor(240, 240, 240)))
+    @property
+    def selected_id(self) -> str | None:
+        return self._selected_id
 
-        self.draw_warehouse()
-        self.load_assignments()
+    def set_layout(
+        self, locations: Iterable[ShelfLocation], placements: Mapping[str, Placement]
+    ) -> None:
+        """Draw the shelves. Placements are keyed by location id."""
+        scene = self.scene()
+        scene.clear()
+        self._selected_id = None
+        self.locations = {
+            location.location_id: ShelfItem(location, placements.get(location.location_id))
+            for location in locations
+        }
+        for item in self.locations.values():
+            scene.addItem(item)
+        margin = SCENE_MARGIN
+        scene.setSceneRect(scene.itemsBoundingRect().adjusted(-margin, -margin, margin, margin))
+        if self._follows_window:
+            self.fit_to_window()
 
-        
+    def select_location(self, location_id: str | None, center: bool = False) -> None:
+        if self._selected_id in self.locations:
+            self.locations[self._selected_id].set_selected_shelf(False)
+        self._selected_id = location_id if location_id in self.locations else None
+        if self._selected_id is None:
+            return
+        item = self.locations[self._selected_id]
+        item.set_selected_shelf(True)
+        if center:
+            self.centerOn(item)
 
+    def set_search(self, text: str) -> list[str]:
+        """Highlight matching shelves and return their ids in map order."""
+        matches = [key for key, item in self.locations.items() if text and item.matches(text)]
+        matching = set(matches)
+        for key, item in self.locations.items():
+            item.set_search_state(bool(text), key in matching)
+        return matches
 
-        
+    def zoom_in(self) -> None:
+        self._zoom_by(ZOOM_STEP, self.viewport().rect().center())
 
-    def draw_warehouse(self):
+    def zoom_out(self) -> None:
+        self._zoom_by(1 / ZOOM_STEP, self.viewport().rect().center())
 
-        rows = ["A", "B", "C", "D", "E", "F", "G", "H", "I", "J", "K", "L"]
-        shelf_width = 60
-        shelf_height = 50
+    def fit_to_window(self) -> None:
+        self._follows_window = True
+        area = self.sceneRect()
+        if area.isEmpty():
+            return
+        size = self.viewport().size()
+        scale = min(size.width() / area.width(), size.height() / area.height())
+        scale = max(MIN_ZOOM, min(MAX_ZOOM, scale))
+        self.setTransform(QTransform.fromScale(scale, scale))
+        self.centerOn(area.center())
 
-        positions_per_row = 18
-        
+    def wheelEvent(self, event: QWheelEvent) -> None:
+        notches = event.angleDelta().y() / WHEEL_NOTCH
+        if notches:
+            self._zoom_by(ZOOM_STEP**notches, event.position().toPoint())
+        event.accept()
 
-        horizontal_spacing = 5
-        vertical_spacing = 30
+    def showEvent(self, event: QShowEvent) -> None:
+        super().showEvent(event)
+        if self._follows_window:
+            self.fit_to_window()
 
-        for row_index, row_name in enumerate(rows):
+    def resizeEvent(self, event: QResizeEvent) -> None:
+        super().resizeEvent(event)
+        if self._follows_window:
+            self.fit_to_window()
 
-            y = row_index * (
-                shelf_height + vertical_spacing
-            )
+    def mousePressEvent(self, event: QMouseEvent) -> None:
+        position = event.position().toPoint()
+        item = self.itemAt(position)
+        if event.button() == Qt.MouseButton.LeftButton and isinstance(item, ShelfItem):
+            self.location_clicked.emit(item.location.location_id)
+        elif event.button() in (Qt.MouseButton.LeftButton, Qt.MouseButton.MiddleButton):
+            self._pan_start = position
+            self._last_pan_position = position
+            self._has_panned = False
+        event.accept()
 
-            for position in range(positions_per_row):
+    def mouseMoveEvent(self, event: QMouseEvent) -> None:
+        if self._pan_start is None:
+            super().mouseMoveEvent(event)
+            return
+        position = event.position().toPoint()
+        if not self._has_panned:
+            distance = (position - self._pan_start).manhattanLength()
+            if distance < QApplication.startDragDistance():
+                return
+            self._has_panned = True
+            self._follows_window = False
+            self.viewport().setCursor(Qt.CursorShape.ClosedHandCursor)
+        self._scroll_by(self._last_pan_position - position)
+        self._last_pan_position = position
 
-                x = position * (
-                    shelf_width + horizontal_spacing
-                )
+    def mouseReleaseEvent(self, event: QMouseEvent) -> None:
+        if self._pan_start is None:
+            return
+        self._pan_start = None
+        self.viewport().unsetCursor()
+        if not self._has_panned and event.button() == Qt.MouseButton.LeftButton:
+            self.location_clicked.emit("")
 
-                # Create a unique location ID for each shelf
-                location_id = f"{row_name}{position}"
+    def mouseDoubleClickEvent(self, event: QMouseEvent) -> None:
+        # Quick repeated clicks and drags should behave like single ones.
+        self.mousePressEvent(event)
 
+    def _zoom_by(self, factor: float, anchor: QPoint) -> None:
+        """Zoom while keeping the point under the anchor in place."""
+        target = max(MIN_ZOOM, min(MAX_ZOOM, self.zoom * factor))
+        if target == self.zoom:
+            return
+        self._follows_window = False
+        scene_point = self.mapToScene(anchor)
+        self.setTransform(QTransform.fromScale(target, target))
+        self._scroll_by(self.mapFromScene(scene_point) - anchor)
 
-                location = WarehouseLocation(
-                    location_id,
-                    x,
-                    y,
-                    shelf_width,
-                    shelf_height
-                )
-
-                self.locations[location_id] = location
-                self.scene.addItem(location)
-
-                text = self.scene.addText(
-                    f"{row_name}{position}"
-                )
-
-                text.setPos(x + 1, y + 1)
-
-    def load_assignments(self):
-
-        data = pd.read_csv(
-            ASSIGNMENTS_PATH
-        )
-
-        for _, row in data.iterrows():
-
-            ware_id = row["ware_id"]
-            location_id = row["location"]
-            cost = row["cost"]
-
-            if location_id in self.locations:
-
-                location = self.locations[location_id]
-                x = location.rect().x()
-                y = location.rect().y()
-
-                location.set_ware(
-                    ware_id,
-                    cost
-                )
-                text = self.scene.addText(
-                    f"{ware_id}")
-                text.setPos(x + 1, y + 20)
-
-   
-
-class WarehouseLocation(QGraphicsRectItem):
-
-    def __init__(
-        self,
-        location_id,
-        x,
-        y,
-        width,
-        height
-    ):
-        # Create the actual rectangle
-        super().__init__(x, y, width, height)
-
-        # Store information about this location
-        self.location_id = location_id
-        self.ware_id = None
-        self.cost = None
-
-        # Appearance
-        self.setPen(QPen(Qt.black))
-        self.setBrush(QBrush(QColor(200, 200, 200)))
-
-        # Makes the rectangle selectable
-        self.setFlag(
-            QGraphicsRectItem.GraphicsItemFlag.ItemIsSelectable,
-            True
-        )
-
-        # Show location when hovering over it
-        self.update_tooltip()
-        
-
-
-    def mousePressEvent(self, event):
-        print(f"Location {self.location_id} clicked.")
-
-        super().mousePressEvent(event)
-
-
-    def set_ware(self, ware_id, cost):
-
-        self.ware_id = ware_id
-        self.cost = cost
-
-        self.setBrush(
-            QBrush(QColor(100, 200, 100))
-        )
-
-        self.update_tooltip()
-
-
-    def update_tooltip(self):
-
-        if self.ware_id is None:
-            self.setToolTip(
-                f"Location: {self.location_id}\n"
-                f"Empty"
-            )
-
-        else:
-            self.setToolTip(
-                f"Location: {self.location_id}\n"
-                f"Ware ID: {self.ware_id}\n"
-                f"Cost: {self.cost:.3f}"
-            )
-
-
+    def _scroll_by(self, offset: QPoint) -> None:
+        horizontal, vertical = self.horizontalScrollBar(), self.verticalScrollBar()
+        horizontal.setValue(horizontal.value() + offset.x())
+        vertical.setValue(vertical.value() + offset.y())

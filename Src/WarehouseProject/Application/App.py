@@ -1,5 +1,6 @@
 import sys
 
+from PySide6.QtCore import QThreadPool
 from PySide6.QtWidgets import QApplication
 
 from .MainWindow import MainWindow
@@ -14,7 +15,10 @@ def main() -> int:
 
     window = MainWindow()
     window.show()
-    return app.exec()
+    exit_code = app.exec()
+    # Let background loading finish before Qt and Python shut down.
+    QThreadPool.globalInstance().waitForDone()
+    return exit_code
 
 
 if __name__ == "__main__":

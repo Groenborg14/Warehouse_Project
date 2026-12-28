@@ -12,6 +12,7 @@ os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
 sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "Src"))
 
 from PySide6.QtWidgets import QApplication, QPushButton  # noqa: E402
+from waiting import wait_until  # noqa: E402
 
 from WarehouseProject.Application.Components.StatePanel import StatePanel  # noqa: E402
 from WarehouseProject.Application.MainWindow import MainWindow  # noqa: E402
@@ -54,9 +55,11 @@ class ShellTest(unittest.TestCase):
 
     def test_warehouse_still_shows_positions_and_products(self) -> None:
         page = self.window.findChild(WarehousePage)
+        # The page loads its data in the background.
+        self.assertTrue(wait_until(lambda: page.warehouse_view.locations))
         locations = page.warehouse_view.locations
         self.assertEqual(len(locations), 12 * 18)
-        self.assertTrue(any(location.ware_id for location in locations.values()))
+        self.assertTrue(any(location.placement for location in locations.values()))
 
     def test_window_shrinks_to_its_minimum_size(self) -> None:
         self.window.resize(1024, 640)

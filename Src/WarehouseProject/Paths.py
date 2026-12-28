@@ -25,4 +25,5 @@ SCHEMA_PATH = DATABASE_DIR / "Tables.sql"
 # CSV files
 ASSIGNMENTS_PATH = TEST_DATA_DIR / "assignments.csv"
 PRODUCTS_PATH = TEST_DATA_DIR / "test_wares.csv"
+WAREHOUSE_LAYOUT_PATH = TEST_DATA_DIR / "warehouse_data_v2.csv"
 TOTAL_COST_PATH = TEST_DATA_DIR / "total_cost_data.csv"

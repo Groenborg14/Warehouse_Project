@@ -32,6 +32,13 @@ class ThemeTokens:
     danger: str
     danger_hover: str
 
+    # Warehouse map
+    map_occupied: str
+    map_occupied_border: str
+    map_empty: str
+    map_empty_border: str
+    map_match: str
+
     # Typography
     font_family: str
     font_body: int
@@ -66,6 +73,11 @@ LIGHT_THEME = ThemeTokens(
     accent_soft="#E4EDF9",
     danger="#B3261E",
     danger_hover="#951F18",
+    map_occupied="#CFE6D8",
+    map_occupied_border="#3B7A57",
+    map_empty="#F4F6F8",
+    map_empty_border="#87929E",
+    map_match="#B45309",
     font_family='"Segoe UI", "Helvetica Neue", Arial',
     font_body=13,
     font_section=16,
