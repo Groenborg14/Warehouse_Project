@@ -20,6 +20,5 @@ def main() -> int:
     QThreadPool.globalInstance().waitForDone()
     return exit_code
 
-
 if __name__ == "__main__":
     sys.exit(main())

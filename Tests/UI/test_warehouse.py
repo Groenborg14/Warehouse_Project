@@ -31,8 +31,8 @@ from WarehouseProject.Application.Services.WarehouseService import (  # noqa: E4
     WarehouseDataError,
 )
 from WarehouseProject.Application.Theme.ThemeManager import apply_theme  # noqa: E402
-from WarehouseProject.Application.WarehousePages.ProductTableModel import (  # noqa: E402
-    SALES_COLUMN,
+from WarehouseProject.Application.Components.ProductTableModel import (  # noqa: E402
+    PICKS_COLUMN,
     SHELF_COLUMN,
     WEIGHT_COLUMN,
 )
@@ -87,8 +87,8 @@ class CsvServiceTest(unittest.TestCase):
     def test_invalid_files_give_clear_errors(self) -> None:
         cases = {
             "": "not a valid CSV",
-            "ware_id,weight_kg\nP1,2\n": "no column named sales_per_month",
-            "ware_id,weight_kg,sales_per_month\nP1,heavy,3\n": "invalid value in the column weight_kg",
+            "ware_id,name\nP1,x\n": "no column named weight_kg",
+            "ware_id,weight_kg\nP1,heavy\n": "invalid value in the column weight_kg",
         }
         with tempfile.TemporaryDirectory() as folder:
             path = Path(folder) / "products.csv"
@@ -98,12 +98,13 @@ class CsvServiceTest(unittest.TestCase):
                     with self.assertRaisesRegex(WarehouseDataError, message):
                         CsvWarehouseService(products_path=path).load_products()
 
-    def test_dimensions_are_optional(self) -> None:
+    def test_picks_and_dimensions_are_optional(self) -> None:
         with tempfile.TemporaryDirectory() as folder:
             path = Path(folder) / "products.csv"
-            path.write_text("ware_id,weight_kg,sales_per_month\nP1,2,3\n", encoding="utf-8")
+            path.write_text("ware_id,weight_kg\nP1,2\n", encoding="utf-8")
             product = CsvWarehouseService(products_path=path).load_products()[0]
         self.assertIsNone(product.length_cm)
+        self.assertIsNone(product.picks_per_month)
 
 
 class WarehousePageTest(unittest.TestCase):
@@ -189,11 +190,11 @@ class WarehousePageTest(unittest.TestCase):
         table = self.list.table
         for column, expected in (
             (WEIGHT_COLUMN, ["P1", "P2", "P3"]),
-            (SALES_COLUMN, ["P3", "P2", "P1"]),
-            (SHELF_COLUMN, ["P3", "P2", "P1"]),
+            (PICKS_COLUMN, ["P3", "P2", "P1"]),
+            (SHELF_COLUMN, ["P2", "P1", "P3"]),
         ):
-            with self.subTest(column=column):
-                table.sortByColumn(column, Qt.SortOrder.AscendingOrder)
+            with self.subTest(column=column.title):
+                table.sortByColumn(self.list.model.columns.index(column), Qt.SortOrder.AscendingOrder)
                 self.assertEqual(self.shown_products(), expected)
 
     # Search

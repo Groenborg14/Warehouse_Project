@@ -1,5 +1,5 @@
-ware_id,weight_kg,sales_per_month,length_cm,width_cm,height_cm
-INT125,22.27,502,33,13,50
+ware_id,weight_kg,picks_per_month,length_cm,width_cm,height_cm
+INT125,22.27,300,33,13,50
 INT792,22.25,1117,16,42,30
 INT130,2.9,477,69,43,4
 ZIN99,12.64,920,80,22,3

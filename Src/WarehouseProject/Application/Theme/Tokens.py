@@ -31,6 +31,8 @@ class ThemeTokens:
     # Status
     danger: str
     danger_hover: str
+    notice: str
+    notice_soft: str
 
     # Warehouse map
     map_occupied: str
@@ -73,6 +75,8 @@ LIGHT_THEME = ThemeTokens(
     accent_soft="#E4EDF9",
     danger="#B3261E",
     danger_hover="#951F18",
+    notice="#7A4304",
+    notice_soft="#FCEFD9",
     map_occupied="#CFE6D8",
     map_occupied_border="#3B7A57",
     map_empty="#F4F6F8",

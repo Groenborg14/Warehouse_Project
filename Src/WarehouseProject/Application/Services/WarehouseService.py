@@ -55,14 +55,14 @@ class CsvWarehouseService:
         table = _read_table(
             self._products_path,
             text_columns=("ware_id",),
-            number_columns=("weight_kg", "sales_per_month"),
-            optional_number_columns=("length_cm", "width_cm", "height_cm"),
+            number_columns=("weight_kg",),
+            optional_number_columns=("picks_per_month", "length_cm", "width_cm", "height_cm"),
         )
         return [
             Product(
                 ware_id=row.ware_id,
                 weight_kg=float(row.weight_kg),
-                sales_per_month=int(row.sales_per_month),
+                picks_per_month=_optional_int(row.picks_per_month),
                 length_cm=_optional_float(row.length_cm),
                 width_cm=_optional_float(row.width_cm),
                 height_cm=_optional_float(row.height_cm),
@@ -132,6 +132,10 @@ def _read_table(
                 f"The file {path.name} has a missing or invalid value in the column {name}."
             )
     return table
+
+
+def _optional_int(value: float) -> int | None:
+    return None if pd.isna(value) else int(value)
 
 
 def _optional_float(value: float) -> float | None:

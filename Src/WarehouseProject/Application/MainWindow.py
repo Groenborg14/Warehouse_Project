@@ -1,12 +1,14 @@
 from collections.abc import Callable
 from dataclasses import dataclass
 
+from PySide6.QtGui import QCloseEvent
 from PySide6.QtWidgets import QHBoxLayout, QMainWindow, QStackedWidget, QVBoxLayout, QWidget
 
 from .Components.PageHeader import PageHeader
 from .Components.Sidebar import Sidebar
 from .Components.StatePanel import StatePanel
-from .Services.WarehouseService import CsvWarehouseService
+from .ProductsPage.ProductsPage import ProductsPage
+from .Services.Mock.SampleServices import SampleProductService, SampleWarehouseService
 from .SettingsPage.Settings import SettingsPage
 from .Theme.Tokens import LIGHT_THEME
 from .WarehousePages.WarehousePage import WarehousePage
@@ -32,6 +34,7 @@ class MainWindow(QMainWindow):
         self.setMinimumSize(1024, 640)
         self.resize(1400, 900)
 
+        self._current_key = "dashboard"
         self._definitions: dict[str, PageDefinition] = {}
         self._page_widgets: dict[str, QWidget] = {}
 
@@ -39,20 +42,38 @@ class MainWindow(QMainWindow):
         self.header = PageHeader()
         self.pages = QStackedWidget()
 
+        # MOCK: replace with real services once the backend can store products.
+        self._product_service = SampleProductService()
+
         self._build_layout()
 
         for definition in self._page_definitions():
             self._add_page(definition)
 
+        self._products_page.products_changed.connect(self._warehouse_page.reload)
         self.sidebar.page_selected.connect(self.show_page)
         self.show_page("dashboard")
 
     def show_page(self, key: str) -> None:
-        """Show a page and keep the sidebar and header in step with it."""
+        """Show a page, unless the user wants to keep editing the current one."""
+        if key != self._current_key and not self._may_leave_page():
+            self.sidebar.set_current(self._current_key)
+            return
+        self._current_key = key
         definition = self._definitions[key]
         self.pages.setCurrentWidget(self._page_widgets[key])
         self.header.set_text(definition.title, definition.subtitle)
         self.sidebar.set_current(key)
+
+    def closeEvent(self, event: QCloseEvent) -> None:
+        if self._may_leave_page():
+            event.accept()
+        else:
+            event.ignore()
+
+    def _may_leave_page(self) -> bool:
+        # Only the products page holds edits, and leaving it settles them.
+        return self._current_key != "products" or self._products_page.confirm_leave()
 
     def _build_layout(self) -> None:
         spacing = LIGHT_THEME.space_l
@@ -90,6 +111,10 @@ class MainWindow(QMainWindow):
                 "warehouse", self._create_warehouse_page,
             ),
             PageDefinition(
+                "products", "Products", "Weights, picks and dimensions",
+                "products", self._create_products_page,
+            ),
+            PageDefinition(
                 "optimization", "Optimization", "Find better product placements",
                 "optimization", self._create_optimization_placeholder,
             ),
@@ -100,7 +125,12 @@ class MainWindow(QMainWindow):
         ]
 
     def _create_warehouse_page(self) -> WarehousePage:
-        return WarehousePage(CsvWarehouseService())
+        self._warehouse_page = WarehousePage(SampleWarehouseService(self._product_service))
+        return self._warehouse_page
+
+    def _create_products_page(self) -> ProductsPage:
+        self._products_page = ProductsPage(self._product_service)
+        return self._products_page
 
     def _create_dashboard_placeholder(self) -> StatePanel:
         panel = StatePanel(

@@ -229,6 +229,37 @@ QSplitter::handle {
     background: transparent;
 }
 
+/* Notices */
+
+#sampleBadge {
+    background: ${notice_soft};
+    color: ${notice};
+    border: 1px solid ${notice};
+    border-radius: ${radius}px;
+    padding: ${space_xs}px ${space_s}px;
+    font-weight: 600;
+}
+
+/* Forms */
+
+#fieldError {
+    color: ${danger};
+}
+
+QLineEdit[invalid="true"] {
+    border-color: ${danger};
+}
+
+QLineEdit:read-only {
+    background: ${surface_hover};
+}
+
+#formArea,
+#formFields {
+    background: transparent;
+    border: none;
+}
+
 /* Details panel */
 
 #detailsPanel {

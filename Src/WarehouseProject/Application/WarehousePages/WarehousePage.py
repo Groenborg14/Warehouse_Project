@@ -1,13 +1,14 @@
 from collections.abc import Callable
+from functools import partial
 
 from PySide6.QtCore import Qt
 from PySide6.QtGui import QKeySequence, QShortcut
 from PySide6.QtWidgets import QSplitter, QStackedWidget, QVBoxLayout, QWidget
 
 from ..Components.StatePanel import PanelState, StatePanel
+from ..Services.BackgroundTask import BackgroundTask
 from ..Services.Models import Placement, Product, WarehouseData
-from ..Services.WarehouseLoader import WarehouseLoader
-from ..Services.WarehouseService import WarehouseService
+from ..Services.WarehouseService import WarehouseService, load_warehouse_data
 from ..Theme.Tokens import LIGHT_THEME
 from .DetailsPanel import DetailsPanel
 from .WarehouseToolbar import WarehouseToolbar
@@ -54,7 +55,8 @@ class WarehousePage(QWidget):
         layout.addWidget(self.toolbar)
         layout.addWidget(self.content, 1)
 
-        self._loader = WarehouseLoader(service, self)
+        self._service = service
+        self._loader = BackgroundTask(self)
         self._connect_signals()
         self._add_shortcuts()
         self.reload()
@@ -64,10 +66,10 @@ class WarehousePage(QWidget):
         self.toolbar.refresh_button.setEnabled(False)
         if self.content.currentWidget() is not self.splitter:
             self._show_state("Loading warehouse", "Reading layout and products.", PanelState.LOADING)
-        self._loader.load()
+        self._loader.start(partial(load_warehouse_data, self._service))
 
     def _connect_signals(self) -> None:
-        self._loader.loaded.connect(self._on_loaded)
+        self._loader.succeeded.connect(self._on_loaded)
         self._loader.failed.connect(self._on_failed)
         self.state_panel.action_requested.connect(self.reload)
         self.ware_list_viewer.product_selected.connect(self._on_product_selected)

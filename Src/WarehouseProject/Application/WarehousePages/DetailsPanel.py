@@ -27,7 +27,7 @@ class DetailsPanel(QStackedWidget):
         self._form.setVerticalSpacing(LIGHT_THEME.space_s)
         self._values = {
             name: self._add_row(name)
-            for name in ("Shelf", "Status", "Product", "Weight", "Sales", "Size", "Cost")
+            for name in ("Shelf", "Status", "Product", "Weight", "Picks", "Size", "Cost")
         }
         self._values["Size"].setToolTip("Length x width x height")
         self._values["Cost"].setToolTip("Cost of this product on this shelf")
@@ -61,7 +61,7 @@ class DetailsPanel(QStackedWidget):
 
         has_product = ware_id is not None
         self._set("Weight", _weight(product) if has_product else None)
-        self._set("Sales", _sales(product) if has_product else None)
+        self._set("Picks", _picks(product) if has_product else None)
         self._set("Size", _size(product) if has_product else None)
         self._set("Cost", f"{placement.cost:.3f}" if placement else None)
         self.setCurrentWidget(self._content)
@@ -90,8 +90,12 @@ def _weight(product: Product | None) -> str:
     return f"{product.weight_kg:.2f} kg" if product else NOT_AVAILABLE
 
 
-def _sales(product: Product | None) -> str:
-    return f"{product.sales_per_month} per month" if product else NOT_AVAILABLE
+def _picks(product: Product | None) -> str:
+    if product is None:
+        return NOT_AVAILABLE
+    if product.picks_per_month is None:
+        return "Not set"
+    return f"{product.picks_per_month} per month"
 
 
 def _size(product: Product | None) -> str:

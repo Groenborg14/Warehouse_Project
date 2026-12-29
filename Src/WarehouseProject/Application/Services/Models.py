@@ -5,7 +5,7 @@ from dataclasses import dataclass
 class Product:
     ware_id: str
     weight_kg: float
-    sales_per_month: int
+    picks_per_month: int | None = None
     length_cm: float | None = None
     width_cm: float | None = None
     height_cm: float | None = None

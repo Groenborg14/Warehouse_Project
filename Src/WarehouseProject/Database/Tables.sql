@@ -3,7 +3,6 @@
 CREATE TABLE IF NOT EXISTS products (
     ware_id TEXT PRIMARY KEY,
     weight_kg REAL,
-    sales_per_month INTEGER,
     picks_per_month INTEGER,
     length_cm REAL,
     width_cm REAL,
@@ -24,6 +23,7 @@ CREATE TABLE IF NOT EXISTS locations (
     location_id TEXT PRIMARY KEY,
     shelf_id TEXT NOT NULL,
     position INTEGER NOT NULL,
+    distance REAL NOT NULL,
     max_weight_kg REAL,
     warehouse_id TEXT NOT NULL,
 
